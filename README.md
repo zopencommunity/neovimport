@@ -5,11 +5,7 @@
 Neovim is a Vim-based text editor engineered for extensibility and usability, to encourage new applications and contributions.
 
 ## Status:
-* STABLE (`zopen install neovim`): built with the bundled PUC Lua.
-  * Slow startup
-  * Some plugins don't work because they depend on LuaJIT
-* DEV (`zopen install neovim --release-line dev`): the same Neovim version built
-  with LuaJIT from the [luajit port](https://github.com/zopencommunity/luajitport)
+* Built with LuaJIT from the [luajit port](https://github.com/zopencommunity/luajitport)
   (interpreter, JIT compiler and FFI), linked with its DLL.
   * Plugins that need LuaJIT or its FFI work, e.g. telescope with
     telescope-fzf-native, plenary, gitsigns, conform and lazy.nvim.
