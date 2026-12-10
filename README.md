@@ -14,5 +14,9 @@ Neovim is a Vim-based text editor engineered for extensibility and usability, to
     Nvim sets up the build environment for its child processes on z/OS.
     `make` runs GNU make (`gmake`, from the make port), and `CC`/`CFLAGS` select Open XL with
     ASCII strings and exported symbols, unless `CC` or `CFLAGS` are set.
+  * nvim-treesitter can download and unpack parsers: `tar` runs GNU tar
+    (`gtar`, from the tar port), because the z/OS tar converts the
+    downloaded archives, which are tagged as text. Compiling parsers needs
+    the `tree-sitter` CLI, which is not available on z/OS.
   * There is no luarocks on z/OS: set `rocks = { enabled = false }` in the
     lazy.nvim setup.

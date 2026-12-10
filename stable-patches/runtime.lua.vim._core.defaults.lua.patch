@@ -2,19 +2,22 @@ diff --git a/runtime/lua/vim/_core/defaults.lua b/runtime/lua/vim/_core/defaults
 index bfd7f48..731054b 100644
 --- a/runtime/lua/vim/_core/defaults.lua
 +++ b/runtime/lua/vim/_core/defaults.lua
-@@ -1115,3 +1115,40 @@ do
+@@ -1115,3 +1115,50 @@ do
      vim.o.grepformat = '%f:%l:%c:%m'
    end
  end
 +
-+--- z/OS: build environment for plugins with C parts
++--- z/OS: build environment for plugins
 +---
 +--- Plugin managers build the C parts of plugins (e.g. the Makefile of
-+--- telescope-fzf-native) in child processes of Nvim. On z/OS that needs GNU
-+--- make, which is "gmake" ("make" is the z/OS make), and Open XL with ASCII
-+--- strings (as Nvim and LuaJIT use), exported symbols (for ffi.load()) and
-+--- the feature macros that declare POSIX functions like strdup(). Set this
-+--- up for child processes, unless the user has set CC or CFLAGS.
++--- telescope-fzf-native) in child processes of Nvim, and nvim-treesitter
++--- downloads and unpacks parser archives. On z/OS that needs GNU make, which
++--- is "gmake" ("make" is the z/OS make), GNU tar, which is "gtar" (the z/OS
++--- tar converts files tagged as text while reading them, which breaks
++--- downloaded archives), and Open XL with ASCII strings (as Nvim and LuaJIT
++--- use), exported symbols (for ffi.load()) and the feature macros that
++--- declare POSIX functions like strdup(). Set this up for child processes,
++--- unless the user has set CC or CFLAGS.
 +if vim.uv.os_uname().sysname == 'OS/390' then
 +  if not vim.env.CC then
 +    local cc = vim.fn.exepath('ibm-clang64')
@@ -30,16 +33,23 @@ index bfd7f48..731054b 100644
 +    vim.env.CFLAGS =
 +      '-fzos-le-char-mode=ascii -fvisibility=default -D_XOPEN_SOURCE=600 -D_ALL_SOURCE'
 +  end
-+  -- "make" in PATH runs GNU make: a directory with a link make -> gmake.
-+  local gmake = vim.fn.exepath('gmake')
-+  if gmake ~= '' and vim.fn.exepath('make') ~= gmake then
-+    local dir = vim.fn.stdpath('state') .. '/zos-bin'
-+    local link = dir .. '/make'
-+    if vim.uv.fs_readlink(link) ~= gmake then
-+      vim.fn.mkdir(dir, 'p')
-+      vim.uv.fs_unlink(link)
-+      vim.uv.fs_symlink(gmake, link)
++  -- "make" and "tar" in PATH run the GNU tools: a directory with links
++  -- make -> gmake and tar -> gtar, first in PATH.
++  local dir = vim.fn.stdpath('state') .. '/zos-bin'
++  local linked = false
++  for name, gnu in pairs({ make = 'gmake', tar = 'gtar' }) do
++    local target = vim.fn.exepath(gnu)
++    if target ~= '' and vim.fn.exepath(name) ~= target then
++      local link = dir .. '/' .. name
++      if vim.uv.fs_readlink(link) ~= target then
++        vim.fn.mkdir(dir, 'p')
++        vim.uv.fs_unlink(link)
++        vim.uv.fs_symlink(target, link)
++      end
++      linked = true
 +    end
++  end
++  if linked then
 +    vim.env.PATH = dir .. ':' .. (vim.env.PATH or '')
 +  end
 +end
