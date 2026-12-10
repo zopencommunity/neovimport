@@ -1,0 +1,22 @@
+diff --git a/cmake.deps/cmake/BuildLpeg.cmake b/cmake.deps/cmake/BuildLpeg.cmake
+index 2dd9d62..4999348 100644
+--- a/cmake.deps/cmake/BuildLpeg.cmake
++++ b/cmake.deps/cmake/BuildLpeg.cmake
+@@ -1,10 +1,16 @@
++set(LPEG_C_FLAGS ${DEPS_INCLUDE_FLAGS})
++if(CMAKE_SYSTEM_NAME STREQUAL "OS390")
++  # Without ASCII mode the module's function names end up in EBCDIC.
++  string(APPEND LPEG_C_FLAGS " -fzos-le-char-mode=ascii")
++endif()
++
+ get_externalproject_options(lpeg ${DEPS_IGNORE_SHA})
+ ExternalProject_Add(lpeg
+   DOWNLOAD_DIR ${DEPS_DOWNLOAD_DIR}/lpeg
+   PATCH_COMMAND ${CMAKE_COMMAND} -E copy
+     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/LpegCMakeLists.txt
+     ${DEPS_BUILD_DIR}/src/lpeg/CMakeLists.txt
+-  CMAKE_ARGS ${DEPS_CMAKE_ARGS} -DCMAKE_C_FLAGS=${DEPS_INCLUDE_FLAGS}
++  CMAKE_ARGS ${DEPS_CMAKE_ARGS} "-DCMAKE_C_FLAGS=${LPEG_C_FLAGS}"
+   ${EXTERNALPROJECT_OPTIONS})
+ 
+ if(USE_BUNDLED_LUAJIT)
