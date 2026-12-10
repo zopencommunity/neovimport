@@ -1,6 +1,18 @@
+--- a/src/fs.c
++++ b/src/fs.c
+@@ -541,7 +541,8 @@ static int luv_fs_read(lua_State* L) {
+   }
+   if (len < 0)
+     return luaL_error(L, "Length must be non-negative");
+-  data = (char*)malloc(len);
++  /* malloc(0) returns NULL on z/OS: allocate at least one byte. */
++  data = (char*)malloc(len > 0 ? len : 1);
+   if (!data) {
+     luaL_unref(L, LUA_REGISTRYINDEX, ref);
+     return luaL_error(L, "Failure to allocate buffer");
 --- a/src/tcp.c
 +++ b/src/tcp.c
-@@ -82,7 +82,7 @@
+@@ -82,7 +82,7 @@ static int luv_tcp_keepalive(lua_State* L) {
    unsigned int delay = 0;
    luaL_checktype(L, 2, LUA_TBOOLEAN);
    enable = lua_toboolean(L, 2);
@@ -11,7 +23,17 @@
    if (enable) {
 --- a/src/thread.c
 +++ b/src/thread.c
-@@ -350,7 +350,7 @@
+@@ -95,7 +95,8 @@ static int luv_thread_arg_set(lua_State* L, luv_thread_arg_t* args, int idx, int
+       if (async)
+       {
+         const char* p = lua_tolstring(L, i, &arg->val.str.len);
+-        arg->val.str.base = malloc(arg->val.str.len);
++        /* malloc(0) returns NULL on z/OS: allocate at least one byte. */
++        arg->val.str.base = malloc(arg->val.str.len > 0 ? arg->val.str.len : 1);
+         if (!arg->val.str.base) {
+           for (int j = 0; j < i - idx; j++) {
+             luv_val_t* arg = args->argv + j;
+@@ -350,7 +351,7 @@ static int luv_thread_gc(lua_State* L) {
  static int luv_thread_tostring(lua_State* L)
  {
    luv_thread_t* thd = luv_check_thread(L, 1);
@@ -20,7 +42,7 @@
    return 1;
  }
  
-@@ -382,9 +382,9 @@
+@@ -382,9 +383,9 @@ static void luv_thread_cb(void* varg) {
  
  static void luv_thread_notify_close_cb(uv_handle_t *handle) {
    luv_thread_t *thread = handle->data;
@@ -32,7 +54,7 @@
    }
  
    luaL_unref(thread->L, LUA_REGISTRYINDEX, thread->ref);
-@@ -574,10 +574,10 @@
+@@ -574,10 +575,10 @@ static int luv_thread_setpriority(lua_State* L) {
  static int luv_thread_detach(lua_State *L) {
    luv_thread_t* tid = luv_check_thread(L, 1);
    if (tid->detached) return luv_error(L, UV_EINVAL);
@@ -45,7 +67,7 @@
      tid->detached = 1;
    }
    lua_pushboolean(L, 1);
-@@ -603,10 +603,10 @@
+@@ -603,10 +604,10 @@ static int luv_thread_setname(lua_State *L) {
  static int luv_thread_join(lua_State* L) {
    luv_thread_t* tid = luv_check_thread(L, 1);
    if (tid->detached) return luv_error(L, UV_EINVAL);
