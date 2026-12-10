@@ -11,7 +11,7 @@
    if (enable) {
 --- a/src/thread.c
 +++ b/src/thread.c
-@@ -274,7 +274,7 @@ static int luv_thread_gc(lua_State* L) {
+@@ -350,7 +350,7 @@
  static int luv_thread_tostring(lua_State* L)
  {
    luv_thread_t* thd = luv_check_thread(L, 1);
@@ -20,30 +20,41 @@
    return 1;
  }
  
-@@ -306,7 +306,7 @@ static void luv_thread_cb(void* varg) {
+@@ -382,9 +382,9 @@
  
  static void luv_thread_notify_close_cb(uv_handle_t *handle) {
    luv_thread_t *thread = handle->data;
--  if (thread->handle != 0)
-+  if (thread->handle.__ != 0)
+-  if (thread->handle != 0) {
++  if (thread->handle.__ != 0) {
      uv_thread_join(&thread->handle);
+-    thread->handle = 0;
++    thread->handle.__ = 0;
+   }
  
    luaL_unref(thread->L, LUA_REGISTRYINDEX, thread->ref);
-@@ -497,7 +497,7 @@ static int luv_thread_detach(lua_State *L) {
+@@ -574,10 +574,10 @@
+ static int luv_thread_detach(lua_State *L) {
    luv_thread_t* tid = luv_check_thread(L, 1);
-   int ret = uv_thread_detach(&tid->handle);
-   if (ret < 0) return luv_error(L, ret);
--  tid->handle = 0;
-+  tid->handle.__ = 0;
+   if (tid->detached) return luv_error(L, UV_EINVAL);
+-  if (tid->handle != 0) {
++  if (tid->handle.__ != 0) {
+     int ret = uv_thread_detach(&tid->handle);
+     if (ret < 0) return luv_error(L, ret);
+-    tid->handle = 0;
++    tid->handle.__ = 0;
+     tid->detached = 1;
+   }
+   lua_pushboolean(L, 1);
+@@ -603,10 +603,10 @@
+ static int luv_thread_join(lua_State* L) {
+   luv_thread_t* tid = luv_check_thread(L, 1);
+   if (tid->detached) return luv_error(L, UV_EINVAL);
+-  if (tid->handle != 0) {
++  if (tid->handle.__ != 0) {
+     int ret = uv_thread_join(&tid->handle);
+     if (ret < 0) return luv_error(L, ret);
+-    tid->handle = 0;
++    tid->handle.__ = 0;
+   }
    lua_pushboolean(L, 1);
    return 1;
- }
-@@ -522,7 +522,7 @@ static int luv_thread_join(lua_State* L) {
-   luv_thread_t* tid = luv_check_thread(L, 1);
-   int ret = uv_thread_join(&tid->handle);
-   if (ret < 0) return luv_error(L, ret);
--  tid->handle = 0;
-+  tid->handle.__ = 0;
-   lua_pushboolean(L, 1);
-   return 1;
- }
