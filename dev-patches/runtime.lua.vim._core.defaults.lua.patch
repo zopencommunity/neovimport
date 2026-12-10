@@ -1,0 +1,45 @@
+diff --git a/runtime/lua/vim/_core/defaults.lua b/runtime/lua/vim/_core/defaults.lua
+index bfd7f48..731054b 100644
+--- a/runtime/lua/vim/_core/defaults.lua
++++ b/runtime/lua/vim/_core/defaults.lua
+@@ -1115,3 +1115,40 @@ do
+     vim.o.grepformat = '%f:%l:%c:%m'
+   end
+ end
++
++--- z/OS: build environment for plugins with C parts
++---
++--- Plugin managers build the C parts of plugins (e.g. the Makefile of
++--- telescope-fzf-native) in child processes of Nvim. On z/OS that needs GNU
++--- make, which is "gmake" ("make" is the z/OS make), and Open XL with ASCII
++--- strings (as Nvim and LuaJIT use), exported symbols (for ffi.load()) and
++--- the feature macros that declare POSIX functions like strdup(). Set this
++--- up for child processes, unless the user has set CC or CFLAGS.
++if vim.uv.os_uname().sysname == 'OS/390' then
++  if not vim.env.CC then
++    local cc = vim.fn.exepath('ibm-clang64')
++    if cc == '' then
++      local found = vim.fn.glob('/usr/lpp/IBM/cnw/v*/openxl/bin/ibm-clang64', true, true)
++      cc = found[#found] or ''
++    end
++    if cc ~= '' then
++      vim.env.CC = cc
++    end
++  end
++  if not vim.env.CFLAGS then
++    vim.env.CFLAGS =
++      '-fzos-le-char-mode=ascii -fvisibility=default -D_XOPEN_SOURCE=600 -D_ALL_SOURCE'
++  end
++  -- "make" in PATH runs GNU make: a directory with a link make -> gmake.
++  local gmake = vim.fn.exepath('gmake')
++  if gmake ~= '' and vim.fn.exepath('make') ~= gmake then
++    local dir = vim.fn.stdpath('state') .. '/zos-bin'
++    local link = dir .. '/make'
++    if vim.uv.fs_readlink(link) ~= gmake then
++      vim.fn.mkdir(dir, 'p')
++      vim.uv.fs_unlink(link)
++      vim.uv.fs_symlink(gmake, link)
++    end
++    vim.env.PATH = dir .. ':' .. (vim.env.PATH or '')
++  end
++end

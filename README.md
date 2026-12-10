@@ -13,21 +13,10 @@ Neovim is a Vim-based text editor engineered for extensibility and usability, to
   (interpreter, JIT compiler and FFI), linked with its DLL.
   * Plugins that need LuaJIT or its FFI work, e.g. telescope with
     telescope-fzf-native, plenary, gitsigns, conform and lazy.nvim.
-  * Plugins with C parts that are built at install time need z/OS build
-    steps. For example, telescope-fzf-native with lazy.nvim (needs Open XL,
-    `ibm-clang64`, in `PATH`):
-
-    ```lua
-    { "nvim-telescope/telescope-fzf-native.nvim",
-      build = function(plugin)
-        vim.fn.mkdir(plugin.dir .. "/build", "p")
-        local r = vim.system({ "ibm-clang64", "-fzos-le-char-mode=ascii",
-          "-fvisibility=default", "-D_XOPEN_SOURCE=600", "-D_ALL_SOURCE",
-          "-O3", "-shared", "-o", "build/libfzf.so", "src/fzf.c" },
-          { cwd = plugin.dir }):wait()
-        if r.code ~= 0 then error(r.stderr) end
-      end },
-    ```
-
+  * Plugins with C parts that are built at install time (for example
+    telescope-fzf-native with `build = "make"`) build without changes:
+    Nvim sets up the build environment for its child processes on z/OS.
+    `make` runs GNU make (`gmake`, from the make port), and `CC`/`CFLAGS` select Open XL with
+    ASCII strings and exported symbols, unless `CC` or `CFLAGS` are set.
   * There is no luarocks on z/OS: set `rocks = { enabled = false }` in the
     lazy.nvim setup.
