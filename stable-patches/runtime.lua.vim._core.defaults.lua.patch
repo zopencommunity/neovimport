@@ -2,7 +2,7 @@ diff --git a/runtime/lua/vim/_core/defaults.lua b/runtime/lua/vim/_core/defaults
 index bfd7f48..731054b 100644
 --- a/runtime/lua/vim/_core/defaults.lua
 +++ b/runtime/lua/vim/_core/defaults.lua
-@@ -1115,3 +1115,50 @@ do
+@@ -1115,3 +1115,52 @@ do
      vim.o.grepformat = '%f:%l:%c:%m'
    end
  end
@@ -42,11 +42,13 @@ index bfd7f48..731054b 100644
 +    if target ~= '' and vim.fn.exepath(name) ~= target then
 +      local link = dir .. '/' .. name
 +      if vim.uv.fs_readlink(link) ~= target then
-+        vim.fn.mkdir(dir, 'p')
++        -- Best effort: a read-only state directory must not make startup
++        -- fail. vim.uv calls return errors instead of raising them.
++        pcall(vim.fn.mkdir, dir, 'p')
 +        vim.uv.fs_unlink(link)
 +        vim.uv.fs_symlink(target, link)
 +      end
-+      linked = true
++      linked = linked or vim.uv.fs_readlink(link) == target
 +    end
 +  end
 +  if linked then
