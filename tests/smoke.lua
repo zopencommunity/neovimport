@@ -85,6 +85,8 @@ check('json', function()
 end)
 
 check('treesitter lua parser', function()
+  local so = vim.api.nvim_get_runtime_file('parser/lua.so', false)[1]
+  assert(so, 'parser/lua.so not in runtimepath')
   local parser = vim.treesitter.get_string_parser('local x = 1', 'lua')
   eq('chunk', parser:parse()[1]:root():type(), 'root type')
 end)

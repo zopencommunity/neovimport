@@ -24,13 +24,17 @@ zopen_install() {
 }
 
 zopen_check() {
-  # Smoke checks with the nvim of the build tree (it finds its runtime
-  # and parsers there), the LuaJIT DLL in LIBPATH and an empty state.
+  # Smoke checks with the nvim of the build tree, the LuaJIT DLL in LIBPATH
+  # and an empty state. It runs before the install, so point nvim at the
+  # runtime of the source tree and the parsers of the build tree (it would
+  # look for both in the install prefix).
   xdg=$(mktemp -d)
-  LIBPATH="$LUAJIT_HOME/lib:$LIBPATH" \
+  LIBPATH="$LUAJIT_HOME/lib:$LIBPATH" VIMRUNTIME="$PWD/runtime" \
   XDG_CONFIG_HOME="$xdg" XDG_DATA_HOME="$xdg" XDG_STATE_HOME="$xdg" \
   XDG_CACHE_HOME="$xdg" \
-    ./build/bin/nvim --headless -u NONE -i NONE -l "$ZOPEN_ROOT/tests/smoke.lua"
+    ./build/bin/nvim --headless -u NONE -i NONE \
+      --cmd "set runtimepath^=$PWD/build/lib/nvim" \
+      -l "$ZOPEN_ROOT/tests/smoke.lua"
   rc=$?
   rm -rf "$xdg"
   return $rc
