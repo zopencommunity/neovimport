@@ -121,7 +121,7 @@ check('server socket', function()
   local addr = vim.fn.serverstart()
   assert(addr ~= '', 'no address')
   assert(vim.tbl_contains(vim.fn.serverlist(), addr), 'not in serverlist')
-  eq(1, vim.fn.serverstop(addr) and 1 or 0, 'serverstop')
+  eq(1, vim.fn.serverstop(addr), 'serverstop')
 end)
 
 vim.fn.delete(tmp, 'rf')
