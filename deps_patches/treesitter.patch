@@ -1,8 +1,7 @@
 diff --git a/lib/src/portable/endian.h b/lib/src/portable/endian.h
-index 51defc5e..37e47622 100644
 --- a/lib/src/portable/endian.h
 +++ b/lib/src/portable/endian.h
-@@ -32,10 +32,19 @@
+@@ -37,10 +37,19 @@
  
  #elif defined(HAVE_SYS_ENDIAN_H) || \
      defined(__FreeBSD__) || \
@@ -20,6 +19,6 @@ index 51defc5e..37e47622 100644
 +    #define be16toh(x) (x)                    // No conversion needed
 +#endif
 +
- #elif defined(__APPLE__)
- #    define __BYTE_ORDER    BYTE_ORDER
- #    define __BIG_ENDIAN    BIG_ENDIAN
+ #elif defined(__sun)
+ 
+ #    include <sys/byteorder.h>

@@ -1,15 +1,26 @@
 diff --git a/src/nvim/CMakeLists.txt b/src/nvim/CMakeLists.txt
-index b8160fea4b..f229292592 100644
+index c87ceb2..42f6b71 100644
 --- a/src/nvim/CMakeLists.txt
 +++ b/src/nvim/CMakeLists.txt
-@@ -144,10 +144,6 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
+@@ -72,7 +72,9 @@ else()
+   target_include_directories(main_lib SYSTEM BEFORE INTERFACE ${LUAJIT_INCLUDE_DIR})
+   target_link_libraries(main_lib INTERFACE ${LUAJIT_LIBRARY})
+   target_include_directories(nlua0 SYSTEM BEFORE PUBLIC ${LUAJIT_INCLUDE_DIR})
+-  if(WIN32 OR CYGWIN)
++  if(WIN32 OR CYGWIN OR CMAKE_SYSTEM_NAME STREQUAL "OS390")
++    # z/OS: a DLL resolves symbols only through a side deck, not from the
++    # program that loads it.
+     target_link_libraries(nlua0 PUBLIC ${LUAJIT_LIBRARY})
+   endif()
+ endif()
+@@ -144,10 +146,6 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
      target_compile_options(main_lib INTERFACE -Wno-c11-extensions)
    endif()
-
+ 
 -  # workaround for clang-11 on macOS, supported on later versions
 -  if(NOT APPLE AND NOT CMAKE_CROSSCOMPILING)
 -    target_link_libraries(nvim_bin PRIVATE -Wl,--no-undefined)
 -  endif()
  endif()
-
+ 
  # Platform specific options
